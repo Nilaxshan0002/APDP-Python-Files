@@ -1,0 +1,37 @@
+BEGIN analyze_bestsellers(data)
+
+    // Group sales by product name
+    FOR EACH record IN data DO
+        product = record["ProductName"]
+        amount = record["TotalPrice"]
+        ADD amount TO product_sales[product]
+    END FOR
+    
+    // Sort products by sales (descending)
+    SET sorted_products = SORT product_sales DESCENDING
+    
+    // Get top 10 products
+    SET top_10 = first 10 products from sorted_products
+    
+    // Calculate statistics
+    total_sales = SUM all product_sales
+    top_10_sales = SUM top_10 values
+    contribution = (top_10_sales / total_sales) * 100
+    
+    // Prepare results
+    results = {
+        "top_10": top_10,
+        "top_product": first product in top_10,
+        "total_products": COUNT product_sales,
+        "top_10_contribution": contribution
+    }
+    
+    // Display results
+    PRINT "Top 10 Products:"
+    FOR EACH product IN top_10 DO
+        PRINT product.name + " $" + product.sales
+    END FOR
+    
+    RETURN results
+    
+END analyze_bestsellers

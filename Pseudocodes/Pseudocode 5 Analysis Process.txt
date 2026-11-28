@@ -1,0 +1,47 @@
+BEGIN run_analysis(analysis_type)
+
+    // Check if data is loaded
+    IF data NOT loaded THEN
+        PRINT "Please load data first!"
+        RETURN
+    END IF
+    
+    // Retrieve clean data
+    data = CALL get_clean_data()
+    
+    // Create strategy based on analysis type
+    SWITCH analysis_type DO
+        CASE "bestseller":
+            strategy = NEW BestsellerAnalysis()
+            CALL strategy.analyze(data)
+            DISPLAY top 10 products
+        
+        CASE "regional":
+            strategy = NEW RegionalAnalysis()
+            CALL strategy.analyze(data)
+            DISPLAY regional performance
+        
+        CASE "customer":
+            strategy = NEW CustomerAnalysis()
+            CALL strategy.analyze(data)
+            DISPLAY customer segments
+        
+        CASE "product":
+            strategy = NEW ProductAnalysis()
+            CALL strategy.analyze(data)
+            DISPLAY product trends
+        
+        CASE "all":
+            FOR EACH type IN ["bestseller", "regional", "customer", "product"] DO
+                CALL run_analysis(type)
+            END FOR
+        
+        DEFAULT:
+            PRINT "Unknown analysis type!"
+            RETURN
+    END SWITCH
+    
+    // Store results
+    store_results(results)
+    
+END run_analysis

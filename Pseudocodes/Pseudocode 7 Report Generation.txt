@@ -1,0 +1,49 @@
+BEGIN generate_report()
+
+    // Check if results exist
+    IF results IS EMPTY THEN
+        PRINT "No analysis results available!"
+        RETURN
+    END IF
+    
+    // Display available formats
+    PRINT "Available report formats:"
+    PRINT "1. TEXT"
+    PRINT "2. JSON"
+    PRINT "3. HTML"
+    
+    // Get user selection
+    INPUT format_choice
+    
+    // Select format
+    SWITCH format_choice DO
+        CASE 1: format = "text"
+        CASE 2: format = "json"
+        CASE 3: format = "html"
+        DEFAULT: PRINT "Invalid selection!"; RETURN
+    END SWITCH
+    
+    // Generate report content
+    content = CALL generate_report_content(results, format)
+    
+    // Create filename with timestamp
+    timestamp = GET current timestamp
+    filename = "sales_report_" + timestamp + "." + extension
+    
+    // Save to file
+    filepath = "reports/" + filename
+    CALL save_to_file(content, filepath)
+    
+    // Display success
+    PRINT "✅ Report generated successfully!"
+    PRINT "Location:", filepath
+    
+    // Preview for text reports
+    IF format = "text" THEN
+        PRINT "Preview:"
+        PRINT first 20 lines of content
+    END IF
+    
+    RETURN filepath
+    
+END generate_report

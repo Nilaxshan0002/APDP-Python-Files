@@ -1,0 +1,51 @@
+BEGIN validate_data(data)
+
+    // 1. Validate Schema
+    SET required_columns = [
+        "Transaction ID", "CustomerID", "ProductID",
+        "ProductName", "Quantity", "PriceperUnit",
+        "Date", "TotalPrice", "Region"
+    ]
+    
+    FOR EACH column IN required_columns DO
+        IF column NOT IN data.columns THEN
+            ADD error: "Missing column: " + column
+        END IF
+    END FOR
+    
+    IF errors NOT empty THEN
+        RETURN False
+    END IF
+    
+    // 2. Validate Data Types
+    IF data['Transaction ID'] NOT integer THEN
+        TRY convert to integer
+        CATCH ADD warning
+    END IF
+    
+    IF data['Date'] NOT datetime THEN
+        TRY convert to datetime
+        CATCH ADD warning
+    END IF
+    
+    // 3. Validate Business Rules
+    IF ANY data['Quantity'] < 0 THEN
+        ADD error: "Negative quantities found"
+    END IF
+    
+    IF ANY data['TotalPrice'] < 0 THEN
+        ADD error: "Negative prices found"
+    END IF
+    
+    SET valid_regions = ["Colombo", "Kalutara", "Galle", "Matara"]
+    IF ANY data['Region'] NOT IN valid_regions THEN
+        ADD warning: "Invalid regions found"
+    END IF
+    
+    IF errors NOT empty THEN
+        RETURN False
+    END IF
+    
+    RETURN True
+    
+END validate_data

@@ -1,0 +1,57 @@
+BEGIN load_data()
+
+    // Get file path
+    PRINT "Enter CSV file path:"
+    INPUT file_path
+    
+    // Check if file exists
+    IF NOT file_exists(file_path) THEN
+        PRINT "File not found!"
+        RETURN False
+    END IF
+    
+    // Load data from CSV
+    TRY
+        data = CALL load_csv(file_path)
+    CATCH exception
+        PRINT "Error loading file:", exception
+        RETURN False
+    END TRY
+    
+    // Validate schema
+    is_valid = CALL validate_schema(data)
+    IF NOT is_valid THEN
+        PRINT "Schema validation failed!"
+        RETURN False
+    END IF
+    
+    // Validate data types
+    is_valid = CALL validate_types(data)
+    IF NOT is_valid THEN
+        PRINT "Data type validation failed!"
+        RETURN False
+    END IF
+    
+    // Validate business rules
+    is_valid = CALL validate_business_rules(data)
+    IF NOT is_valid THEN
+        PRINT "Business rule validation failed!"
+        RETURN False
+    END IF
+    
+    // Clean data
+    clean_data = CALL clean_data(data)
+    
+    // Add derived columns
+    clean_data = CALL add_derived_columns(clean_data)
+    
+    // Store in repository
+    CALL store_in_repository(clean_data)
+    
+    // Display success
+    PRINT "✅ Data loaded successfully!"
+    PRINT "Records:", count(clean_data)
+    
+    RETURN True
+    
+END load_data

@@ -1,0 +1,55 @@
+BEGIN clean_data(data)
+
+    // Remove duplicates
+    SET initial_count = count(data)
+    data = REMOVE duplicates based on "Transaction ID"
+    SET duplicates_removed = initial_count - count(data)
+    
+    // Handle missing values
+    FOR EACH numeric_column IN ["Quantity", "PriceperUnit", "TotalPrice"] DO
+        IF ANY missing values in numeric_column THEN
+            SET median_value = CALCULATE median(numeric_column)
+            FILL missing values with median_value
+        END IF
+    END FOR
+    
+    FOR EACH text_column IN ["ProductName", "Region"] DO
+        IF ANY missing values in text_column THEN
+            SET mode_value = FIND mode(text_column)
+            IF mode_value IS NULL THEN
+                SET mode_value = "Unknown"
+            END IF
+            FILL missing values with mode_value
+        END IF
+    END FOR
+    
+    // Standardize formats
+    FOR EACH text_column IN ["ProductName", "Region"] DO
+        STRIP whitespace
+        CONVERT to Title Case
+    END FOR
+    
+    FOR EACH price_column IN ["PriceperUnit", "TotalPrice"] DO
+        ROUND to 2 decimal places
+    END FOR
+    
+    // Validate ranges
+    SET Quantity = MAX(0, MIN(Quantity, 1000))
+    SET PriceperUnit = MAX(0, PriceperUnit)
+    SET TotalPrice = MAX(0, TotalPrice)
+    
+    // Add derived columns
+    ADD Month = EXTRACT month from Date
+    ADD Year = EXTRACT year from Date
+    ADD Quarter = CALCULATE quarter from Month
+    ADD DayOfWeek = EXTRACT day name from Date
+    ADD AvgPricePerUnit = TotalPrice / Quantity
+    
+    // Log cleaning steps
+    ADD to report: "Initial rows: " + initial_count
+    ADD to report: "Final rows: " + count(data)
+    ADD to report: "Duplicates removed: " + duplicates_removed
+    
+    RETURN data
+    
+END clean_data

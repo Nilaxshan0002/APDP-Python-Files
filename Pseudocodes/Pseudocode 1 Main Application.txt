@@ -1,0 +1,39 @@
+BEGIN Main Application
+
+    // Initialize application
+    CALL initialize_application()
+    CALL create_directories()
+    
+    SET running = True
+    
+    WHILE running = True DO
+        CALL display_main_menu()
+        SET choice = GET user input
+        
+        // Validate user input
+        IF choice NOT between 1 AND 11 THEN
+            PRINT "Invalid choice. Please try again."
+            CONTINUE loop
+        END IF
+        
+        // Process user choice
+        SWITCH choice DO
+            CASE 1: CALL load_data()
+            CASE 2: CALL view_summary()
+            CASE 3: CALL run_analysis("bestseller")
+            CASE 4: CALL run_analysis("regional")
+            CASE 5: CALL run_analysis("customer")
+            CASE 6: CALL run_analysis("product")
+            CASE 7: CALL run_analysis("all")
+            CASE 8: CALL generate_report()
+            CASE 9: CALL view_results()
+            CASE 10: CALL show_help()
+            CASE 11: CALL exit_application()
+        END SWITCH
+        
+        // Option to continue
+        PRINT "Press Enter to continue..."
+        WAIT for user input
+    END WHILE
+    
+END Main Application
